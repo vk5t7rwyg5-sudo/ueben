@@ -1,7 +1,7 @@
 /* Üben – Speicher: Gerät (IndexedDB) + verschlüsselter Sync über den Klassenbuch-Server.
    Eigenes Konto (Salt «ueben-v1:<email>»), getrennt vom Klassenbuch. Der Server sieht nur verschlüsselte Daten. */
 const Store = (() => {
-  const API = "https://www.adrianpopp.ch/_functions/kb/";
+  let API = localStorage.getItem("ueben-api") || "https://api.klassen-buch.ch/kb/";
   const PART = 300000, MAXITEMS = 60;
   let idb = null, acc = null, cfg = { since: 0, outbox: [] };
   let syncing = false, again = false, timer = null, onChange = () => {}, onStatus = () => {};
@@ -47,6 +47,7 @@ const Store = (() => {
   async function api(action, body) {
     const r = await fetch(API + action, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acct: acc?.acct, auth: acc?.auth, ...body }) });
     let j = {}; try { j = await r.json(); } catch (e) {}
+    if (j.error === "moved" && /^https:\/\/([a-z0-9-]+\.)*(klassen-buch\.ch|adrianpopp\.ch)\//.test(j.to || "") && j.to !== API) { API = j.to; try { localStorage.setItem("ueben-api", API); } catch (e) {} return api(action, body); }
     if (!r.ok) { const e = new Error(j.error || "http " + r.status); e.code = j.error || r.status; throw e; }
     return j;
   }

@@ -17,7 +17,7 @@ try:
 except ImportError:
     sys.exit("Modul «cryptography» fehlt: pip install cryptography")
 
-API = "https://www.adrianpopp.ch/_functions/kb/"
+API = "https://api.klassen-buch.ch/kb/"
 PART = 300000
 
 
