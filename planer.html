@@ -729,8 +729,11 @@ function findRoutineSource(){
   }
   return null;
 }
-function lanes(boxes){
-  const sorted = boxes.slice().sort((a,b) => a.start - b.start || b.end - a.end);
+// minLen: kurze Boxen werden mindestens so hoch gezeichnet – für die Spalten zählt diese sichtbare Länge,
+// sonst überlappen aufeinanderfolgende 15-Minuten-Boxen.
+function lanes(boxes, minLen = 0){
+  const sorted = boxes.map(b => ({id:b.id, start:b.start, end:Math.max(b.end, b.start + minLen)}))
+    .sort((a,b) => a.start - b.start || b.end - a.end);
   const out = new Map(); let cluster = [], cEnd = -1, cols = [];
   const close = () => { const n = cols.length || 1; cluster.forEach(b => out.get(b.id).n = n); cluster = []; cols = []; };
   for (const b of sorted) {
@@ -768,12 +771,12 @@ function renderGrid(){
   let hh = '';
   for (let h = DAY_START/60; h <= DAY_END/60; h++) hh += `<div class="tnum" style="top:${(h*60-DAY_START)*PPM}px">${pad(h)}:00</div>`;
   hours.innerHTML = hh;
-  const d = day(), L = lanes(d.boxes);
+  const MIN_H = 20, d = day(), L = lanes(d.boxes, (MIN_H + 2) / PPM);
   let html = '';
   for (const b of d.boxes) {
     const l = L.get(b.id), len = b.end - b.start, short = len * PPM < 46;
     html += `<div class="box k-${b.kind}${b.done?' done':''}${short?' short':''}" data-id="${b.id}" tabindex="0"
-      style="top:${(b.start-DAY_START)*PPM+1}px;height:${Math.max(len*PPM-2,14)}px;left:calc(${l.i/l.n*100}% + 3px);width:calc(${100/l.n}% - 6px)">
+      style="top:${(b.start-DAY_START)*PPM+1}px;height:${Math.max(len*PPM-2,MIN_H)}px;left:calc(${l.i/l.n*100}% + 3px);width:calc(${100/l.n}% - 6px)">
       <div class="row1"><button class="chk" type="button" aria-label="Als erledigt markieren">${CHECK}</button><div class="t">${esc(b.title)||'Ohne Titel'}</div>${b.tt?'<span class="tt" title="Aus TimeTree">TT</span>':''}</div>
       <div class="tm tnum">${hm(b.start)}–${hm(b.end)}${short?'':' · '+durTxt(len)}</div>
       <div class="rzt"></div><div class="rz"></div><button class="x" type="button" aria-label="Timebox löschen" title="Löschen">✕</button></div>`;
