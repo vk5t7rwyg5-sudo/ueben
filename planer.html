@@ -133,6 +133,11 @@ button{cursor:pointer}
 .box.short .row1{flex:1;align-items:center}
 .box.short .t{white-space:nowrap;font-size:13px}
 .box.short .tm{font-size:11.5px}
+/* Schmale Boxen (mehrere Spalten): Name hat Vorrang, Zeit wird ausgeblendet */
+.box{container-type:inline-size}
+.box.short .row1{min-width:0}
+@container (max-width:230px){.box.short .tm{display:none}.box .tt{display:none}}
+@container (max-width:150px){.box:not(.short) .tm{display:none}}
 .box.done .t{text-decoration:line-through;opacity:.65}
 .box.done{filter:saturate(.6)}
 .chk{flex:none;width:17px;height:17px;border-radius:50%;border:1.6px solid var(--kc);background:transparent;padding:0;display:grid;place-items:center;margin-top:1px}
